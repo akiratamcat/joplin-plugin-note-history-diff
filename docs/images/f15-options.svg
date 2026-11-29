@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="960" viewBox="0 0 1000 960" font-family="'Yu Gothic UI', 'Meiryo', 'Hiragino Sans', 'Noto Sans CJK JP', sans-serif">
+  <defs>
+    <!-- A side-by-side diff, stretched to the box it is drawn in. -->
+    <symbol id="diff" viewBox="0 0 200 100" preserveAspectRatio="none">
+      <rect x="2" y="0" width="96" height="100" fill="#f6f8fa"/>
+      <rect x="102" y="0" width="96" height="100" fill="#f6f8fa"/>
+      <rect x="6" y="8" width="70" height="5" fill="#d0d7de"/>
+      <rect x="106" y="8" width="70" height="5" fill="#d0d7de"/>
+      <rect x="6" y="22" width="84" height="5" fill="#d0d7de"/>
+      <rect x="106" y="22" width="84" height="5" fill="#d0d7de"/>
+      <rect x="2" y="33" width="96" height="11" fill="#ffd7d5"/>
+      <rect x="6" y="36" width="60" height="5" fill="#cf222e" opacity="0.55"/>
+      <rect x="102" y="33" width="96" height="11" fill="#d1f8d9"/>
+      <rect x="106" y="36" width="78" height="5" fill="#1a7f37" opacity="0.55"/>
+      <rect x="6" y="52" width="76" height="5" fill="#d0d7de"/>
+      <rect x="106" y="52" width="76" height="5" fill="#d0d7de"/>
+      <rect x="102" y="63" width="96" height="11" fill="#d1f8d9"/>
+      <rect x="106" y="66" width="64" height="5" fill="#1a7f37" opacity="0.55"/>
+      <rect x="6" y="82" width="66" height="5" fill="#d0d7de"/>
+      <rect x="106" y="82" width="66" height="5" fill="#d0d7de"/>
+    </symbol>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1000" height="960" fill="#ffffff"/>
+  <text x="24" y="40" font-size="19" font-weight="bold" fill="#1f2328">F15 の実現方式：ダイアログをどのウィンドウに出すか（概略）</text>
+
+  <!-- ============ a1 / a2 ============ -->
+  <line x1="24" y1="62" x2="976" y2="62" stroke="#d0d7de"/>
+  <text x="24" y="90" font-size="15" font-weight="bold" fill="#1f2328">案 a1・a2：メインウィンドウの中にダイアログを出す（(a) 大きなダイアログ）</text>
+
+  <rect x="40" y="110" width="440" height="210" fill="#ffffff" stroke="#8c959f"/>
+  <rect x="40" y="110" width="440" height="22" fill="#d8dee4"/>
+  <text x="52" y="126" font-size="12" fill="#1f2328">メインウィンドウ</text>
+  <text x="472" y="126" font-size="11" fill="#57606a" text-anchor="end">後ろにサイドバー・ノート一覧・エディタがある</text>
+  <rect x="40" y="132" width="70" height="188" fill="#eaeef2"/>
+  <rect x="110" y="132" width="90" height="188" fill="#f3f5f7"/>
+  <rect x="40" y="132" width="440" height="188" fill="#1f2328" opacity="0.35"/>
+  <rect x="62" y="141" width="396" height="170" rx="4" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
+  <text x="74" y="159" font-size="12" font-weight="bold" fill="#1f2328">差分（横並び）</text>
+  <use xlink:href="#diff" x="72" y="166" width="376" height="110"/>
+  <rect x="398" y="284" width="50" height="18" rx="3" fill="#f6f8fa" stroke="#8c959f"/>
+  <text x="423" y="297" font-size="11" fill="#1f2328" text-anchor="middle">閉じる</text>
+  <rect x="40" y="132" width="440" height="188" fill="none" stroke="#d4700b" stroke-width="2.5" stroke-dasharray="7 4"/>
+  <text x="480" y="337" font-size="11" fill="#bc4c00" text-anchor="end">破線：a2 はウィンドウいっぱいに広げる</text>
+
+  <g font-size="13" fill="#1f2328">
+    <text x="520" y="132">a1：公開 API だけで開く。</text>
+    <text x="520" y="154">　大きさは幅 90vw × 高さ 90vh、</text>
+    <text x="520" y="176">　下にボタン行が付く（青い実線）</text>
+    <text x="520" y="204">a2：CSS でウィンドウいっぱいに</text>
+    <text x="520" y="226">　広げ、ボタン行を消す（橙の破線）</text>
+    <text x="520" y="254">・メインウィンドウより大きくはならない</text>
+    <text x="520" y="276">・開いている間、メインウィンドウは</text>
+    <text x="520" y="298">　操作できない（モーダル）</text>
+  </g>
+
+  <!-- ============ b1 ============ -->
+  <line x1="24" y1="356" x2="976" y2="356" stroke="#d0d7de"/>
+  <text x="24" y="384" font-size="15" font-weight="bold" fill="#1f2328">案 b1：利用者が開いた別ウィンドウの中にダイアログを出す（(b) 別ウィンドウ）</text>
+
+  <rect x="40" y="400" width="300" height="200" fill="#ffffff" stroke="#8c959f"/>
+  <rect x="40" y="400" width="300" height="22" fill="#d8dee4"/>
+  <text x="52" y="416" font-size="12" fill="#1f2328">メインウィンドウ</text>
+  <rect x="40" y="422" width="50" height="178" fill="#eaeef2"/>
+  <rect x="90" y="422" width="60" height="178" fill="#f3f5f7"/>
+  <text x="245" y="442" font-size="11" fill="#57606a" text-anchor="middle">エディタ（ノート B）</text>
+  <text x="245" y="520" font-size="11" fill="#57606a" text-anchor="middle">ふだんどおり</text>
+  <text x="245" y="536" font-size="11" fill="#57606a" text-anchor="middle">操作できる見込み</text>
+
+  <rect x="380" y="400" width="280" height="200" fill="#ffffff" stroke="#8c959f"/>
+  <rect x="380" y="400" width="280" height="22" fill="#d8dee4"/>
+  <text x="392" y="416" font-size="12" fill="#1f2328">別ウィンドウ（ノート A）</text>
+  <text x="520" y="442" font-size="11" fill="#57606a" text-anchor="middle">エディタ</text>
+  <rect x="380" y="422" width="280" height="178" fill="#1f2328" opacity="0.35"/>
+  <rect x="394" y="431" width="252" height="160" rx="4" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
+  <text x="404" y="449" font-size="12" font-weight="bold" fill="#1f2328">差分（横並び）</text>
+  <use xlink:href="#diff" x="402" y="456" width="236" height="104"/>
+  <rect x="588" y="566" width="50" height="18" rx="3" fill="#f6f8fa" stroke="#8c959f"/>
+  <text x="613" y="579" font-size="11" fill="#1f2328" text-anchor="middle">閉じる</text>
+
+  <g font-size="13" fill="#1f2328">
+    <text x="690" y="422">① 利用者がノート A を</text>
+    <text x="690" y="444">　別ウィンドウで開いておく</text>
+    <text x="690" y="472">② その窓で履歴ボタンを押す</text>
+    <text x="690" y="500">③ その窓の中にダイアログが出る</text>
+    <text x="690" y="528">・メインウィンドウは操作できる</text>
+    <text x="690" y="550">　見込み（要検証）</text>
+  </g>
+
+  <!-- ============ b3 ============ -->
+  <line x1="24" y1="636" x2="976" y2="636" stroke="#d0d7de"/>
+  <text x="24" y="664" font-size="15" font-weight="bold" fill="#1f2328">案 b3：新しい別ウィンドウを開き、ウィンドウいっぱいにダイアログを出す（(b) 別ウィンドウ）</text>
+
+  <rect x="40" y="680" width="300" height="200" fill="#ffffff" stroke="#8c959f"/>
+  <rect x="40" y="680" width="300" height="22" fill="#d8dee4"/>
+  <text x="52" y="696" font-size="12" fill="#1f2328">メインウィンドウ</text>
+  <rect x="40" y="702" width="50" height="178" fill="#eaeef2"/>
+  <rect x="90" y="702" width="60" height="178" fill="#f3f5f7"/>
+  <text x="245" y="722" font-size="11" fill="#57606a" text-anchor="middle">エディタ（ノート A）</text>
+  <text x="245" y="800" font-size="11" fill="#57606a" text-anchor="middle">ふだんどおり</text>
+  <text x="245" y="816" font-size="11" fill="#57606a" text-anchor="middle">操作できる見込み</text>
+
+  <line x1="346" y1="780" x2="394" y2="780" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="370" y="770" font-size="13" fill="#1f2328" text-anchor="middle">①</text>
+
+  <rect x="400" y="680" width="280" height="200" fill="#ffffff" stroke="#8c959f"/>
+  <rect x="400" y="680" width="280" height="22" fill="#d8dee4"/>
+  <text x="412" y="696" font-size="12" fill="#1f2328">新しい別ウィンドウ（ノート A）</text>
+  <rect x="400" y="702" width="280" height="178" fill="#ffffff" stroke="#d4700b" stroke-width="2.5" stroke-dasharray="7 4"/>
+  <text x="412" y="721" font-size="12" font-weight="bold" fill="#1f2328">差分（横並び）</text>
+  <rect x="620" y="708" width="50" height="18" rx="3" fill="#f6f8fa" stroke="#8c959f"/>
+  <text x="645" y="721" font-size="11" fill="#1f2328" text-anchor="middle">閉じる</text>
+  <use xlink:href="#diff" x="410" y="732" width="260" height="138"/>
+
+  <g font-size="13" fill="#1f2328">
+    <text x="700" y="702">① プラグインがノート A を</text>
+    <text x="700" y="724">　新しいウィンドウで開く</text>
+    <text x="700" y="752">② その窓いっぱいにダイアログを</text>
+    <text x="700" y="774">　出す（差分専用の窓に見える）</text>
+    <text x="700" y="802">・窓を動かせる。別のモニターに</text>
+    <text x="700" y="824">　置け、大きさも変えられる</text>
+    <text x="700" y="846">・メインウィンドウも操作できる</text>
+    <text x="700" y="868">・タイトルバーで閉じても、</text>
+    <text x="700" y="890">　プラグインに知らせが来ない</text>
+  </g>
+
+  <!-- ============ legend ============ -->
+  <line x1="24" y1="910" x2="976" y2="910" stroke="#d0d7de"/>
+  <rect x="40" y="926" width="28" height="16" rx="3" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
+  <text x="76" y="939" font-size="12" fill="#1f2328">ダイアログ（ボタン行あり）</text>
+  <rect x="270" y="926" width="28" height="16" fill="#ffffff" stroke="#d4700b" stroke-width="2.5" stroke-dasharray="7 4"/>
+  <text x="306" y="939" font-size="12" fill="#1f2328">ウィンドウいっぱいのダイアログ（ボタン行なし）</text>
+  <rect x="610" y="926" width="28" height="16" fill="#1f2328" opacity="0.35"/>
+  <text x="646" y="939" font-size="12" fill="#1f2328">ダイアログの後ろの、操作できない部分</text>
+</svg>
