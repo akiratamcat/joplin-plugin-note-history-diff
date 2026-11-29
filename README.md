@@ -53,7 +53,7 @@ Joplin's "Toggle editors" button in the note toolbar also switches between the e
 ### Good to know
 
 - Joplin saves a revision only when a note is changed at least 10 minutes (by default) after the previous revision, and keeps revisions for 90 days (by default). The "previous" revision can therefore be older than your last edit. You can change these settings in **Tools > Options > Note History**.
-- The history diff works in the main window only. For a note opened in its own window, open it in the main window to see its history.
+- In a note opened in its own window, the history button and the menu item open the history diff in a dialog in that window. Close it with **Close** or Esc. While the dialog is open, that window cannot be used, but the main window can.
 - When Joplin starts with the history diff left open, the view may flash briefly before the normal editor comes back.
 
 ## Reporting problems
@@ -143,7 +143,7 @@ Joplin のプラグインの画面（Windows と Linux は「ツール」→「�
 #### 知っておくとよいこと
 
 - Joplin は、前の版から 10 分以上たってノートが変更されたときにだけ版を作り、90 日間保存します（どちらも初期値）。そのため「1 つ前の版」は、最後の編集より前の状態のことがあります。これらの設定は「ツール」→「オプション」→「ノート履歴」で変えられます。
-- 履歴の差分は、メインウィンドウでだけ使えます。別ウィンドウで開いたノートの履歴は、メインウィンドウで開いて見てください。
+- ノートを別ウィンドウで開いているときは、履歴ボタンやメニューで、そのウィンドウの中のダイアログに履歴の差分が表示されます。「閉じる」か Esc で閉じます。ダイアログを開いている間、そのウィンドウは操作できませんが、メインウィンドウは操作できます。
 - 履歴の差分を開いたまま Joplin を終了すると、次の起動時に一瞬だけ履歴の画面が見えてから、ふつうのエディタに戻ることがあります。
 
 ### 問題の報告

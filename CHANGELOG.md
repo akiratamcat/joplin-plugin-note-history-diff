@@ -11,6 +11,10 @@ Changes that users notice are always listed. The Japanese version
 
 ## [Unreleased]
 
+### Added
+
+- The history diff of a note opened in its own window: the history button and the menu item open it in a dialog in that window (it used to say that only the main window was supported). The dialog closes with **Close** or Esc.
+
 ## [1.1.0] - 2026-11-28
 
 ### Added
