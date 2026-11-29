@@ -131,3 +131,14 @@ describe('renderPanel', () => {
 		expect(titleHtml).toContain(ja.bodyUnchanged);
 	});
 });
+
+describe('the dialog of another window (F15)', () => {
+	test('the screen has no "Close" button in a dialog; "Refresh" stays', () => {
+		const state = { kind: 'loading' } as const;
+		const inView = renderPanel(state, ja);
+		const inDialog = renderPanel(state, ja, { inDialog: true });
+		expect(inView).toContain('data-action="close"');
+		expect(inDialog).not.toContain('data-action="close"');
+		expect(inDialog).toContain('data-action="refresh"');
+	});
+});

@@ -39,6 +39,9 @@ export interface RenderOptions {
 	context?: number | null;
 	inline?: boolean;
 	wrap?: boolean;
+	// F15: drawn in a dialog (other windows), which the plugin cannot close; the
+	// dialog's own button row has the "Close" button instead.
+	inDialog?: boolean;
 }
 
 interface ResolvedOptions {
@@ -85,13 +88,14 @@ function pairButtons(state: Extract<PanelState, { kind: 'result' }>, strings: St
 	return `<span class="pairs">${button('older', strings.olderPair)}${button('newer', strings.newerPair)}</span>`;
 }
 
-function toolbar(strings: Strings): string {
+function toolbar(strings: Strings, inDialog: boolean): string {
+	const closeButton = inDialog ? '' : `<button data-action="close">${escapeHtml(strings.close)}</button>`;
 	return `
 	<div class="toolbar">
 		<strong>${escapeHtml(strings.panelTitle)}</strong>
 		<span class="buttons">
 			<button data-action="refresh">${escapeHtml(strings.refresh)}</button>
-			<button data-action="close">${escapeHtml(strings.close)}</button>
+			${closeButton}
 		</span>
 	</div>`;
 }
@@ -194,5 +198,5 @@ export function renderPanel(state: PanelState, strings: Strings, options: Render
 	// draws its own (panel.js shows it on right-click).
 	const contextMenu = `<div class="ctxmenu" hidden><button data-ctx="copy">${escapeHtml(strings.copy)}</button></div>`;
 	// Only the body scrolls, so the buttons stay in view (v0.7.0 test).
-	return `<div class="${classes}"${diffStyle(options)}><div class="head">${toolbar(strings)}${parts.head}</div><div class="body">${parts.body}</div>${contextMenu}</div>`;
+	return `<div class="${classes}"${diffStyle(options)}><div class="head">${toolbar(strings, options.inDialog === true)}${parts.head}</div><div class="body">${parts.body}</div>${contextMenu}</div>`;
 }

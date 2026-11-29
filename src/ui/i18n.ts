@@ -15,7 +15,6 @@ export interface Strings {
 	numberLocale: string | undefined;
 	panelTitle: string;
 	commandLabel: string;
-	mainWindowOnly: string;
 	refresh: string;
 	close: string;
 	loading: string;
@@ -72,7 +71,6 @@ export function stringsFor(joplinLocale: string | null | undefined): Strings {
 		// The plugin's name is not translated.
 		panelTitle: 'Note History Diff',
 		commandLabel: t._('Show note history diff'),
-		mainWindowOnly: t._('Note History Diff works in the main window only. Open the note in the main window to see its history.'),
 		refresh: t._('Refresh'),
 		close: t._('Close'),
 		loading: t._('Loading note history…'),

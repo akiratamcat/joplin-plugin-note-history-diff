@@ -1,8 +1,8 @@
 import joplin from 'api';
-import { registerHistoryEditorView } from './editorViewController';
+import { registerNoteHistoryDiff } from './noteHistoryDiff';
 
 joplin.plugins.register({
 	onStart: async function() {
-		await registerHistoryEditorView();
+		await registerNoteHistoryDiff();
 	},
 });
