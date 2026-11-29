@@ -251,19 +251,21 @@ export async function registerHistoryEditorView(): Promise<void> {
 
 	// The state on screen, drawn again when a setting changes.
 	let shownState: PanelState | null = null;
+	const panelOptions = (mode: DisplayMode, inDialog: boolean) => ({
+		format: dateTimeFormat,
+		mode,
+		ignoreWhitespace,
+		diffFontFamily: diffFontFamily(editorMonospaceFont),
+		diffFontSize: diffFontSize(diffFontSizeSetting, editorFontSize),
+		context: contextSetting,
+		inline: charHighlight,
+		wrap: wrapLines,
+		inDialog,
+	});
 	const render = async (state: PanelState) => {
 		shownState = state;
 		if (!viewHandle) return;
-		await joplin.views.editors.setHtml(viewHandle, renderPanel(state, strings, {
-			format: dateTimeFormat,
-			mode: displayMode,
-			ignoreWhitespace,
-			diffFontFamily: diffFontFamily(editorMonospaceFont),
-			diffFontSize: diffFontSize(diffFontSizeSetting, editorFontSize),
-			context: contextSetting,
-			inline: charHighlight,
-			wrap: wrapLines,
-		}));
+		await joplin.views.editors.setHtml(viewHandle, renderPanel(state, strings, panelOptions(displayMode, false)));
 	};
 
 	let session: Session | null = null;
@@ -292,19 +294,20 @@ export async function registerHistoryEditorView(): Promise<void> {
 
 	// Loads the note and its history. `keep` carries the versions the user
 	// picked over a reload ("Refresh"), when they still exist.
-	const computeState = async (noteId: string, keep: { fromKey: string; toKey: string } | null): Promise<PanelState> => {
-		session = null;
+	// Returns the state to draw and the session it starts (F15 prototype: the
+	// editor view and the dialog each keep their own session).
+	const computeState = async (noteId: string, keep: { fromKey: string; toKey: string } | null): Promise<{ state: PanelState; session: Session | null }> => {
 		const row = await joplin.data.get(['notes', noteId], { fields: ['id', 'title', 'body', 'updated_time'] });
 		const current: CurrentNote = { title: row.title, body: row.body, updatedTime: row.updated_time };
 		const rebuilder = await repository.rebuilderFor(noteId);
 		const plan = planDefaultComparison(rebuilder, current);
 		switch (plan.kind) {
 		case 'no-history':
-			return await historySettings();
+			return { state: await historySettings(), session: null };
 		case 'nothing-to-compare':
-			return { kind: 'nothing-to-compare' };
+			return { state: { kind: 'nothing-to-compare' }, session: null };
 		case 'rebuild-failed':
-			return { kind: 'rebuild-failed', reason: plan.error.reason };
+			return { state: { kind: 'rebuild-failed', reason: plan.error.reason }, session: null };
 		case 'compare': {
 			const choices = listVersionChoices(rebuilder, current);
 			const usable = (key: string) => choices.some(choice => choice.key === key && choice.bodyLength !== null);
@@ -318,8 +321,7 @@ export async function registerHistoryEditorView(): Promise<void> {
 				toKey: kept ? keep.toKey : sideKey(plan.to),
 				explanation: kept ? null : plan.to.kind === 'revision' ? 'previous-vs-latest' : 'latest-vs-current',
 			};
-			session = next;
-			return kept ? sessionState(next) : resultState(next, plan.from, plan.to);
+			return { state: kept ? sessionState(next) : resultState(next, plan.from, plan.to), session: next };
 		}
 		}
 	};
@@ -330,11 +332,14 @@ export async function registerHistoryEditorView(): Promise<void> {
 		const keep = session && session.noteId === noteId && session.explanation === null
 			? { fromKey: session.fromKey, toKey: session.toKey } : null;
 		if (options.reloadHistory) repository.invalidate();
+		session = null;
 		await render({ kind: 'loading' });
 		let state: PanelState;
 		try {
 			await readDateTimeFormat();
-			state = await computeState(noteId, keep);
+			const result = await computeState(noteId, keep);
+			if (mine === generation) session = result.session;
+			state = result.state;
 		} catch (error) {
 			console.error('Note History Diff: could not compute the diff', error);
 			state = { kind: 'error', message: errorMessage(error) };
@@ -527,6 +532,123 @@ export async function registerHistoryEditorView(): Promise<void> {
 		},
 	});
 
+	// ---- F15 prototype (b1): the history diff in a dialog, for a note open in
+	// its own window. The dialog shows in the focused window, has a fixed size
+	// (setFitToContent false) and keeps Joplin's button row with "Close".
+	let dialogHandle: string | null = null;
+	let dialogSession: Session | null = null;
+	let dialogNoteId: string | null = null;
+	let dialogMode: DisplayMode = 'side';
+	let dialogGeneration = 0;
+	let dialogOpenings = 0;
+	let dialogShownState: PanelState | null = null;
+
+	const renderDialog = async (state: PanelState) => {
+		dialogShownState = state;
+		if (!dialogHandle) return;
+		await joplin.views.dialogs.setHtml(dialogHandle, renderPanel(state, strings, panelOptions(dialogMode, true)));
+	};
+
+	const refreshDialog = async (noteId: string, reloadHistory: boolean) => {
+		const mine = ++dialogGeneration;
+		const keep = dialogSession && dialogSession.noteId === noteId && dialogSession.explanation === null
+			? { fromKey: dialogSession.fromKey, toKey: dialogSession.toKey } : null;
+		if (reloadHistory) repository.invalidate();
+		dialogSession = null;
+		await renderDialog({ kind: 'loading' });
+		let state: PanelState;
+		try {
+			await readDateTimeFormat();
+			const result = await computeState(noteId, keep);
+			if (mine === dialogGeneration) dialogSession = result.session;
+			state = result.state;
+		} catch (error) {
+			console.error('Note History Diff: could not compute the diff', error);
+			state = { kind: 'error', message: errorMessage(error) };
+		}
+		if (mine === dialogGeneration) await renderDialog(state);
+	};
+
+	const recomputeDialog = async () => {
+		if (!dialogSession || dialogSession.noteId !== dialogNoteId) return;
+		const mine = ++dialogGeneration;
+		let state: PanelState;
+		try {
+			state = sessionState(dialogSession);
+		} catch (error) {
+			console.error('Note History Diff: could not compute the diff', error);
+			state = { kind: 'error', message: errorMessage(error) };
+		}
+		if (mine === dialogGeneration) await renderDialog(state);
+	};
+
+	const selectInDialog = async (fromKey: string, toKey: string) => {
+		if (!dialogSession || dialogSession.noteId !== dialogNoteId) return;
+		dialogSession.fromKey = fromKey;
+		dialogSession.toKey = toKey;
+		dialogSession.explanation = null;
+		await recomputeDialog();
+	};
+
+	const ensureDialog = async (): Promise<string> => {
+		if (dialogHandle) return dialogHandle;
+		const handle = await joplin.views.dialogs.create('historyDiffDialog');
+		await joplin.views.dialogs.addScript(handle, './ui/webview/panel.css');
+		await joplin.views.dialogs.addScript(handle, './ui/webview/panel.js');
+		await joplin.views.dialogs.setFitToContent(handle, false);
+		// "cancel": Esc closes the dialog too.
+		await joplin.views.dialogs.setButtons(handle, [{ id: 'cancel', title: strings.close }]);
+		// Dialogs have no onMessage of their own; the panels' one finds any view by its handle.
+		await joplin.views.panels.onMessage(handle, async (message: any) => {
+			if (!message) return null;
+			note(`dialog message: ${message.type}`);
+			if (message.type === 'refresh' && dialogNoteId) await refreshDialog(dialogNoteId, true);
+			if (message.type === 'select' && typeof message.from === 'string' && typeof message.to === 'string') await selectInDialog(message.from, message.to);
+			if ((message.type === 'pair-older' || message.type === 'pair-newer') && dialogSession) {
+				const pair = neighbourPair(dialogSession.choices, dialogSession.fromKey, dialogSession.toKey, message.type === 'pair-older' ? 'older' : 'newer');
+				if (pair) await selectInDialog(pair.fromKey, pair.toKey);
+			}
+			if (message.type === 'copyText' && typeof message.text === 'string') await joplin.clipboard.writeText(message.text);
+			if (message.type === 'whitespace' && typeof message.ignore === 'boolean') {
+				ignoreWhitespace = message.ignore;
+				await joplin.settings.setValue(IGNORE_WHITESPACE_SETTING, ignoreWhitespace);
+				await recomputeDialog();
+			}
+			if (message.type === 'mode' && (message.mode === 'side' || message.mode === 'unified')) {
+				dialogMode = message.mode;
+				lastUsedMode = dialogMode;
+				await joplin.settings.setValue(DISPLAY_MODE_SETTING, dialogMode);
+			}
+			return null;
+		});
+		dialogHandle = handle;
+		return handle;
+	};
+
+	const openDialog = async (noteId: string) => {
+		try {
+			const handle = await ensureDialog();
+			const mine = ++dialogOpenings;
+			dialogNoteId = noteId;
+			dialogSession = null;
+			dialogMode = modeToOpenWith(openWith, lastUsedMode);
+			await renderDialog({ kind: 'loading' });
+			note('opening the dialog');
+			const opened = joplin.views.dialogs.open(handle);
+			void refreshDialog(noteId, true);
+			const result = await opened;
+			note(`dialog closed (button: ${result ? result.id : 'none'})`);
+			// Another window may have opened the dialog meanwhile (open() closes it elsewhere).
+			if (mine !== dialogOpenings) return;
+			dialogNoteId = null;
+			dialogSession = null;
+			dialogShownState = null;
+			dialogGeneration++;
+		} catch (error) {
+			console.error('Note History Diff: could not open the dialog', error);
+		}
+	};
+
 	await joplin.commands.register({
 		name: SHOW_DIFF_COMMAND,
 		label: strings.commandLabel,
@@ -538,8 +660,8 @@ export async function registerHistoryEditorView(): Promise<void> {
 			note('show requested');
 			// A note open in its own window: the main window shows another note.
 			if (windowNoteId && selected.id !== windowNoteId) {
-				note('requested from another window');
-				await joplin.views.dialogs.showMessageBox(strings.mainWindowOnly);
+				note('requested from another window: dialog');
+				void openDialog(selected.id);
 				return;
 			}
 			startHistory(selected.id);
@@ -551,7 +673,8 @@ export async function registerHistoryEditorView(): Promise<void> {
 				if (!visible) {
 					// The same note open in its own window, which was focused.
 					historyNoteId = null;
-					await joplin.views.dialogs.showMessageBox(strings.mainWindowOnly);
+					note('same note in another window, which was focused: dialog');
+					void openDialog(selected.id);
 					return;
 				}
 			}
@@ -568,5 +691,7 @@ export async function registerHistoryEditorView(): Promise<void> {
 		await readPluginSettings();
 		if (session && session.noteId === historyNoteId) await recompute();
 		else if (shownState) await render(shownState);
+		if (dialogSession && dialogSession.noteId === dialogNoteId) await recomputeDialog();
+		else if (dialogShownState && dialogNoteId) await renderDialog(dialogShownState);
 	});
 }
