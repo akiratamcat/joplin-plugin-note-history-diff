@@ -51,8 +51,10 @@ function isMainWindowHandle(handle: string): boolean {
 
 export interface EditorView {
 	// Shows the history of the note in the main window's editor view. False
-	// when the note is not the main window's (it is open in another window,
-	// which has the focus).
+	// when the request may come from another window: the note is not the main
+	// window's, the main window's view could not be shown (another window
+	// showing the same note has the focus), or the view already shows the
+	// history (the windows cannot be told apart).
 	show(noteId: string): Promise<boolean>;
 	// The versions the user picked for this note in the editor view, if any.
 	pickedSelectionFor(noteId: string): Selection | null;
@@ -250,18 +252,25 @@ export async function registerEditorView(context: ViewContext): Promise<EditorVi
 				note('requested from another window');
 				return false;
 			}
+			// The history is already shown here for this note. The request may
+			// come from another window showing the same note: no API tells the
+			// windows apart, so the caller opens a dialog in the focused window
+			// (F15 test, item 7). In the main window, "Refresh" reloads instead.
+			if (await isVisible()) {
+				note('history already shown in the main window: leaving it to the dialog');
+				return false;
+			}
 			startHistory(noteId);
-			if (!(await isVisible())) {
-				await joplin.commands.execute('showEditorPlugin');
-				await wait(300);
-				const visible = await isVisible();
-				note(`after showEditorPlugin: visible=${visible}`);
-				if (!visible) {
-					// The same note open in its own window, which was focused.
-					historyNoteId = null;
-					note('requested from another window showing the same note');
-					return false;
-				}
+			// showEditorPlugin acts on the focused window: when that is another
+			// window showing the same note, the main window's view stays hidden.
+			await joplin.commands.execute('showEditorPlugin');
+			await wait(300);
+			const visible = await isVisible();
+			note(`after showEditorPlugin: visible=${visible}`);
+			if (!visible) {
+				historyNoteId = null;
+				note('requested from another window showing the same note');
+				return false;
 			}
 			await session.load(noteId, { reloadHistory: true });
 			return true;
