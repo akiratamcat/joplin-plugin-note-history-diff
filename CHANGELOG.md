@@ -11,6 +11,8 @@ Changes that users notice are always listed. The Japanese version
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-30
+
 ### Added
 
 - The history diff of a note opened in its own window: the history button and the menu item open it in a dialog in that window (it used to say that only the main window was supported). The dialog closes with **Close** or Esc.
@@ -63,7 +65,8 @@ First release.
 - Colours for the light and dark themes. Dates follow Joplin's date and time formats.
 - User interface in 11 languages, translated with gettext: English, Japanese, Chinese (Simplified and Traditional), Korean, German, French, Spanish, Italian, Portuguese (Brazil) and Russian.
 
-[Unreleased]: https://github.com/akiratamcat/joplin-plugin-note-history-diff/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/akiratamcat/joplin-plugin-note-history-diff/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/akiratamcat/joplin-plugin-note-history-diff/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/akiratamcat/joplin-plugin-note-history-diff/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/akiratamcat/joplin-plugin-note-history-diff/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/akiratamcat/joplin-plugin-note-history-diff/compare/v1.0.0...v1.0.1

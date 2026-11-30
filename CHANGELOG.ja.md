@@ -10,6 +10,8 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-30
+
 ### 追加
 
 - 別ウィンドウで開いたノートの履歴の差分：履歴ボタンやメニューで、そのウィンドウの中のダイアログに表示する（これまでは「メインウィンドウでだけ使える」と案内していた）。ダイアログは「閉じる」か Esc で閉じる。
@@ -62,7 +64,8 @@
 - 明るいテーマと暗いテーマに合わせた色。日時は Joplin の「日付の形式」「時刻の形式」に従う。
 - 11 言語の画面（gettext で翻訳）：英語、日本語、中国語（簡体字・繁体字）、韓国語、ドイツ語、フランス語、スペイン語、イタリア語、ポルトガル語（ブラジル）、ロシア語。
 
-[Unreleased]: https://github.com/akiratamcat/joplin-plugin-note-history-diff/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/akiratamcat/joplin-plugin-note-history-diff/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/akiratamcat/joplin-plugin-note-history-diff/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/akiratamcat/joplin-plugin-note-history-diff/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/akiratamcat/joplin-plugin-note-history-diff/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/akiratamcat/joplin-plugin-note-history-diff/compare/v1.0.0...v1.0.1
