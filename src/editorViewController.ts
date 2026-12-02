@@ -13,7 +13,15 @@ import { globalSetting, ViewContext } from './viewContext';
 // note, and `showEditorPlugin` can only show an editor that is already active
 // (confirmed in v0.3.0). So the view answers "active" for every note and
 // stays hidden until the user asks for the history; "Close" and leaving the
-// note switch back to the normal editor with `toggleEditorPlugin`.
+// note switch back to the normal editor.
+//
+// The view is always shown and hidden by its id: `showEditorPlugin` with the
+// view's handle and true or false. Without an id, `showEditorPlugin` shows the
+// first active editor view, and `toggleEditorPlugin` hides the shown view and
+// shows the next active one, so with another plugin that keeps an editor view
+// active (as this one does), its view could show instead of the history, or
+// instead of the normal editor after "Close" (1.2.1). Either way the command
+// looks only at the views of the focused window.
 
 const VIEW_ID = 'historyDiffView';
 // An opening of the view this soon after a note change is Joplin re-opening it by itself.
@@ -108,22 +116,23 @@ export async function registerEditorView(context: ViewContext): Promise<EditorVi
 	};
 
 	// Switches back to the normal editor. Returns false if the view is still shown.
-	// `toggleEditorPlugin` acts on the focused window; every caller follows an
-	// action in the main window (Close, a note change, Joplin re-opening the view).
+	// `showEditorPlugin` looks for the view among the focused window's views;
+	// every caller follows an action in the main window (Close, a note change,
+	// Joplin re-opening the view).
 	const close = async (why: string): Promise<boolean> => {
 		note(`close (${why})`);
 		historyNoteId = null;
 		session.end(); // drop any diff still being computed
-		if (!(await isVisible())) return true;
+		if (!viewHandle || !(await isVisible())) return true;
 		// Leave something readable behind in case switching back does not happen.
 		await draw({ kind: 'loading' });
 		closing = true;
 		try {
 			for (let attempt = 1; attempt <= 2; attempt++) {
-				await joplin.commands.execute('toggleEditorPlugin');
+				await joplin.commands.execute('showEditorPlugin', viewHandle, false);
 				await wait(300);
 				const stillVisible = await isVisible();
-				note(`after toggleEditorPlugin (attempt ${attempt}): visible=${stillVisible}`);
+				note(`after hiding the view (attempt ${attempt}): visible=${stillVisible}`);
 				if (!stillVisible) return true;
 			}
 			return false;
@@ -260,13 +269,18 @@ export async function registerEditorView(context: ViewContext): Promise<EditorVi
 				note('history already shown in the main window: leaving it to the dialog');
 				return false;
 			}
+			if (!viewHandle) {
+				note('the main window\'s view is not set up yet');
+				return false;
+			}
 			startHistory(noteId);
-			// showEditorPlugin acts on the focused window: when that is another
-			// window showing the same note, the main window's view stays hidden.
-			await joplin.commands.execute('showEditorPlugin');
+			// showEditorPlugin looks for the view among the focused window's views:
+			// when that is another window showing the same note, the main window's
+			// view is not found there and stays hidden.
+			await joplin.commands.execute('showEditorPlugin', viewHandle, true);
 			await wait(300);
 			const visible = await isVisible();
-			note(`after showEditorPlugin: visible=${visible}`);
+			note(`after showing the view: visible=${visible}`);
 			if (!visible) {
 				historyNoteId = null;
 				note('requested from another window showing the same note');

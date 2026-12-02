@@ -11,6 +11,10 @@ Changes that users notice are always listed. The Japanese version
 
 ## [Unreleased]
 
+### Fixed
+
+- With another plugin that also uses an editor view, opening the history diff could show that plugin's view instead, and **Close** could show that view instead of the note editor. The history diff now shows and hides only its own view.
+
 ## [1.2.0] - 2026-11-30
 
 ### Added
