@@ -10,6 +10,8 @@
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-03
+
 ### 修正
 
 - エディタビューを使うほかのプラグインと一緒に入れていると、履歴の差分を開こうとしてそのプラグインの画面が出たり、「閉じる」でノートのエディタではなくその画面が出たりすることがあった。履歴の差分は、自分の画面だけを出し入れするようにした。
@@ -68,7 +70,8 @@
 - 明るいテーマと暗いテーマに合わせた色。日時は Joplin の「日付の形式」「時刻の形式」に従う。
 - 11 言語の画面（gettext で翻訳）：英語、日本語、中国語（簡体字・繁体字）、韓国語、ドイツ語、フランス語、スペイン語、イタリア語、ポルトガル語（ブラジル）、ロシア語。
 
-[Unreleased]: https://github.com/akiratamcat/joplin-plugin-note-history-diff/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/akiratamcat/joplin-plugin-note-history-diff/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/akiratamcat/joplin-plugin-note-history-diff/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/akiratamcat/joplin-plugin-note-history-diff/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/akiratamcat/joplin-plugin-note-history-diff/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/akiratamcat/joplin-plugin-note-history-diff/compare/v1.0.1...v1.0.2
